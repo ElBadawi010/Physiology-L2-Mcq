@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inflammation Exam | Dr. Badawy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #007BFF; --secondary: #0056b3; --accent: #20C997; --bg: #f8f9fa; --text: #212529; --white: #ffffff; --success: #28a745; --error: #dc3545; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 800px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.8rem; letter-spacing: 0.5px; font-weight: 800; }
+        header p { margin: 5px 0 20px; color: #666; font-size: 1rem; }
+        
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1.1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,123,255,0.3); font-weight: 600; width: 100%; max-width: 300px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--text); line-height: 1.6; border-left: 5px solid var(--accent); padding-left: 15px; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { background: var(--white); border: 2px solid #e9ecef; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #495057; position: relative; font-size: 1rem; }
+        .option-btn:hover { background: #f1f3f5; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.7; }
+        
+        /* Explanation Box - RTL & Styled for Dr. Badawy */
+        .explanation-box { display: none; background: #e7f5ff; border-right: 6px solid var(--primary); padding: 20px; margin-top: 25px; text-align: right; direction: rtl; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 1.1rem; line-height: 1.8; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .explanation-box strong { color: var(--secondary); font-size: 1.2rem; display: block; margin-bottom: 10px; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 10px; background: #e9ecef; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 2px dashed #dee2e6; padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 25px; border-radius: 50px; font-size: 0.9rem; color: white; font-weight: bold; transition: opacity 0.2s; }
+        .social-link:hover { opacity: 0.9; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>Elbadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy | Pathology Module</p>
+        </header>
+        <div style="margin: 30px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="100" alt="Exam Icon"></div>
+        <h3 id="quiz-title-display" style="color:var(--secondary); font-family:'Cairo';">Inflammation (Part 1)</h3>
+        <p style="font-weight: 500;">30 Challenging MCQs | Clinical Scenarios</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge 🚀</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div id="question-counter" style="font-weight:bold; color:var(--secondary);">Question 1/30</div>
+            <div id="timer" style="color:var(--error); font-weight:bold;"></div>
+        </div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none; margin-left:auto;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2 style="font-family:'Cairo'; color:var(--text);">Exam Complete! 🎓</h2>
+        <div style="font-size:3.5rem; font-weight:800; color:var(--primary); margin: 10px 0;" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:8px 25px; border-radius:20px; font-weight:700; display:inline-block; margin-bottom:25px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong style="font-family:'Cairo'; font-size:1.1rem;">👨‍⚕️ ابعت نتيجتك للدكتور فوراً:</strong>
+            <p style="margin:5px 0 15px 0; color:#555;">عشان نقيم مستواك ونعرف النقط الضعيفة.</p>
+            <div style="font-weight:600; color:var(--text); font-size:1.1rem; margin-bottom:10px;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Try Again 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // LECTURE CONTENT: L5_Inflammation_Part_1
+    // ==========================================
+    const quizTitle = "Inflammation: Acute & Types";
+
+    const mcqQuestions = [
+        // --- Questions from Slides (15, 16, 41, 42) ---
+        { 
+           question: "Exudate is characterized by which of the following?", 
+           options: ["No inflammatory cells", "Coagulate on standing", "Low protein content", "Low specific gravity (<1018)", "Due to increase in hydrostatic pressure"], 
+           correct: 1, 
+           explanation: "الـ Exudate بيتميز إنه Rich in Fibrinogen، وعشان كده لما نسيبه في أنبوبة (On standing) بيتجلط (Coagulates) بفضل الفيبرين. باقي الاختيارات دي مواصفات الـ Transudate. [Page: 14, 15]" 
+        },
+        { 
+           question: "Clinical Case: A 5-year-old boy cuts his thumb. Four hours later, the thumb appears red and swollen. Initial swelling is primarily due to:", 
+           options: ["Decreased intravascular hydrostatic pressure", "Decreased intravascular oncotic pressure", "Increased capillary permeability", "Increased intravascular oncotic pressure", "Vasoconstriction of arterioles"], 
+           correct: 2, 
+           explanation: "ده التهاب حاد (Acute Inflammation). السبب الرئيسي للورم (Edema) في الالتهاب هو إن الأوعية بتوسع وتخرم (Increased Permeability) فبتسرب بروتين ومية (Exudate). [Page: 12, 16]" 
+        },
+        { 
+           question: "Clinical Case: A child touches a boiling pot. Hours later, blisters appear on the fingers. Which term best describes this?", 
+           options: ["Fibrinous inflammation", "Purulent inflammation", "Serous inflammation", "Ulceration", "Granulomatous inflammation"], 
+           correct: 2, 
+           explanation: "الحروق (Burns) والفقاقيع (Blisters) دي العلامة المميزة للـ Serous Inflammation، وده بيكون سائل مائي خفيف (Watery fluid) ومفهوش صديد. [Page: 36, 41]" 
+        },
+        { 
+           question: "Which of the following is NOT a classic cardinal sign of acute inflammation?", 
+           options: ["Redness (Rubor)", "Hotness (Calor)", "Scar formation", "Loss of function", "Swelling (Tumor)"], 
+           correct: 2, 
+           explanation: "علامات الالتهاب الخمسة هما: Redness, Hotness, Swelling, Pain, Loss of function. أما الـ Scar (الندبة) دي بتحصل في النهاية (Fate) لو حصل تليف، مش علامة أساسية في البداية. [Page: 26, 42]" 
+        },
+
+        // --- Dr. Badawy's Challenging & Clinical Questions ---
+        { 
+           question: "The term 'Inflammation' specifically refers to the reaction of which type of tissue?", 
+           options: ["Necrotic tissue", "Living tissue", "Synthetic grafts", "Post-mortem tissue"], 
+           correct: 1, 
+           explanation: "التعريف في أول المحاضرة كان واضح: Inflammation is a reaction of LIVING tissue. النسيج الميت مبيعملش التهاب، الجسم بيعمل التهاب في الحدود الحية اللي حواليه بس. [Page: 4]" 
+        },
+        { 
+           question: "Which suffix is used to denote inflammation of an organ?", 
+           options: ["-osis", "-itis", "-pathy", "-oma"], 
+           correct: 1, 
+           explanation: "أي التهاب بنزودله '-itis'. زي Appendicitis (الزائدة) أو Tonsillitis (اللوز). '-oma' دي بتاعة الأورام. [Page: 5]" 
+        },
+        { 
+           question: "Arrange the '5 Rs' of the inflammatory response in the correct order:", 
+           options: ["Recruitment -> Recognition -> Removal -> Regulation -> Repair", "Recognition -> Recruitment -> Removal -> Regulation -> Repair", "Recognition -> Removal -> Recruitment -> Repair -> Regulation", "Recruitment -> Removal -> Recognition -> Repair -> Regulation"], 
+           correct: 1, 
+           explanation: "الترتيب المنطقي: الأول نتعرف عالعدو (Recognition)، نبعتله عساكر (Recruitment)، نموته (Removal)، نوقف الضرب (Regulation)، وفي الآخر نصلح (Repair). [Page: 6]" 
+        },
+        { 
+           question: "In acute inflammation, which cell type is the FIRST to emigrate to the site of injury?", 
+           options: ["Macrophages", "Lymphocytes", "Neutrophils", "Plasma cells"], 
+           correct: 2, 
+           explanation: "قوات التدخل السريع هي الـ Neutrophils (Polymorphs)، دي أول حاجة بتوصل. الماكروفاج بتيجي بعدها كدبابات تقيلة. [Page: 17]" 
+        },
+        { 
+           question: "Chronic inflammation is characterized by which of the following features?", 
+           options: ["Sudden onset and short duration", "Exclusively caused by Staphylococci", "Tissue repair occurs simultaneously with destruction", "Neutrophils are the predominant cell type"], 
+           correct: 2, 
+           explanation: "الالتهاب المزمن (Chronic) مدته طويلة، وبيتميز إن الحرب (Inflammation) والبناء (Repair/Fibrosis) شغالين في نفس الوقت. أما الـ Acute هو اللي Short duration. [Page: 9]" 
+        },
+        { 
+           question: "Which vascular change occurs IMMEDIATELY (within seconds) after injury?", 
+           options: ["Permanent vasodilation", "Increased permeability", "Transient vasoconstriction", "Stasis"], 
+           correct: 2, 
+           explanation: "أول رد فعل للأوعية هو 'خضة' (Transient vasoconstriction) بتقعد ثواني، وبعدها بيحصل التوسع الدائم (Vasodilation). [Page: 11]" 
+        },
+        { 
+           question: "The fluid known as 'Transudate' is characterized by:", 
+           options: ["High protein content (>4gm%)", "Presence of inflammatory cells", "Specific gravity > 1018", "Low protein content and low specific gravity"], 
+           correct: 3, 
+           explanation: "الـ Transudate ده 'مية بلمون'، خفيف (Low SG <1018) ومفهوش بروتين (<4gm%)، وبيحصل في فشل القلب أو الكبد، مش في الالتهاب. [Page: 14]" 
+        },
+        { 
+           question: "During Leukocyte Emigration, the 'Rolling' step is mediated by which molecules?", 
+           options: ["Integrins", "Selectins", "Chemokines", "Immunoglobulins"], 
+           correct: 1, 
+           explanation: "الـ Rolling (الدحرحة) دي حركة خفيفة بتمسك وتفك، والمسؤول عنها الـ Selectins. أما التثبيت القوي (Adhesion) مسؤولية الـ Integrins. [Page: 19]" 
+        },
+        { 
+           question: "What is the function of 'Opsonization' in the phagocytosis process?", 
+           options: ["Killing the bacteria directly", "Coating the microbe to facilitate recognition and attachment", "Digesting the microbial DNA", "Increasing vascular permeability"], 
+           correct: 1, 
+           explanation: "الـ Opsonization زي 'التتبيلة' (Coating). بنحط IgG و C3b على البكتيريا عشان الخلية الأكولة تعرف تمسكها (Attachment) وتبلعها بسهولة. [Page: 22]" 
+        },
+        { 
+           question: "In the intracellular killing mechanism, Myeloperoxidase (MPO) combines H2O2 with Chloride to form:", 
+           options: ["Superoxide anion", "Nitric oxide", "Hypochlorous radical (HOCl)", "Hydroxyl radical"], 
+           correct: 2, 
+           explanation: "دي القنبلة الكيميائية! الـ MPO بياخد مية الأكسجين والكلور ويعمل Hypochlorous radical (زي الكلوركس) عشان يسيح البكتيريا. [Page: 21]" 
+        },
+        { 
+           question: "Which chemical mediator is primarily responsible for the immediate phase of vasodilation and increased permeability?", 
+           options: ["Interleukin-1", "Histamine", "Tumor Necrosis Factor", "C5a"], 
+           correct: 1, 
+           explanation: "المايسترو بتاع البداية هو الـ Histamine. هو اللي بيوسع الشارع (Vasodilation) ويفتح البوابات (Permeability) فوراً. [Page: 25]" 
+        },
+        { 
+           question: "Pain associated with inflammation is mainly mediated by:", 
+           options: ["Histamine and C3a", "IL-1 and TNF", "Prostaglandins and Bradykinin", "Leukotrienes and NO"], 
+           correct: 2, 
+           explanation: "اللي بيعمل الوجع (Pain) هما الـ Prostaglandins والـ Bradykinin. عشان كده المسكنات (NSAIDs) بتشتغل على البروستاجلاندين. [Page: 25]" 
+        },
+        { 
+           question: "Systemic fever in acute inflammation is caused by pyrogens stimulating the release of:", 
+           options: ["Histamine", "IL-1 and TNF", "Bradykinin", "Leukotriene B4"], 
+           correct: 1, 
+           explanation: "السخونية (Fever) بتحصل لما الـ Cytokines زي IL-1 و TNF يروحوا للمخ يرفعوا الحرارة. دول بنسميهم Endogenous Pyrogens. [Page: 28]" 
+        },
+        { 
+           question: "An abscess typically consists of a central necrotic zone, a midzone of pus, and a peripheral zone called:", 
+           options: ["Granulation tissue", "Fibrous scar", "Pyogenic membrane", "Serous exudate"], 
+           correct: 2, 
+           explanation: "الخراج بيتحوط بـ 'سور' اسمه Pyogenic membrane. ده نسيج ملتهب بيحاول يحاصر الصديد ويمنع انتشاره. [Page: 31]" 
+        },
+        { 
+           question: "Clinical Case: A diabetic patient presents with a large, painful, multi-headed swelling on the back of the neck discharging pus. Diagnosis?", 
+           options: ["Boil (Furuncle)", "Abscess", "Carbuncle", "Cellulitis"], 
+           correct: 2, 
+           explanation: "مريض سكر + قفا العيان (Back of neck) + فتحات كتير (Multiple sinuses) = دي فوراً Carbuncle (الجمرة). ده بيبقى كذا دمل فاتحين على بعض. [Page: 33]" 
+        },
+        { 
+           question: "Diffuse suppurative inflammation (Cellulitis) is typically caused by:", 
+           options: ["Staphylococcus aureus", "Streptococcus pyogenes", "Mycobacterium tuberculosis", "Pseudomonas"], 
+           correct: 1, 
+           explanation: "الـ Cellulitis (الالتهاب المنتشر) سببه الـ Streptococci لأنها بتطلع إنزيمات بتدوب الحواجز (Fibrinolysin & Hyaluronidase) وتخلي الالتهاب يسيح. [Page: 34]" 
+        },
+        { 
+           question: "Serofibrinous inflammation is commonly seen in:", 
+           options: ["Common cold", "Burn blisters", "Serous sacs (e.g., pericardium, pleura)", "Appendicitis"], 
+           correct: 2, 
+           explanation: "النوع ده (مية + فيبرين) بيجي في الأغشية المبطنة زي غشاء القلب (Pericardium) والرئة. الـ Common cold ده Catarrhal. [Page: 37]" 
+        },
+        { 
+           question: "Catarrhal inflammation is characterized by:", 
+           options: ["Excess fibrin deposition", "Pus formation", "Excess watery mucous secretion", "Formation of a pseudomembrane"], 
+           correct: 2, 
+           explanation: "الـ Catarrhal (النزلي) زي دور البرد، بيتميز بإفراز مخاط كتير (Excess mucous) من الأغشية المخاطية. [Page: 38]" 
+        },
+        { 
+           question: "Pseudomembranous inflammation (e.g., Diphtheria) is caused by:", 
+           options: ["Pyogenic bacteria", "Toxin-producing bacteria causing superficial necrosis", "Allergic reaction", "Viral infection"], 
+           correct: 1, 
+           explanation: "الدفتيريا بتطلع Toxin قوي، بيموت السطح (Necrosis) ويعمل غشاء كاذب (Pseudomembrane) لازق في اللحم. [Page: 39]" 
+        },
+        { 
+           question: "If an abscess is NOT evacuated, it may lead to:", 
+           options: ["Resolution immediately", "Healing by first intention", "Chronicity or spread of infection", "Transformation into serous inflammation"], 
+           correct: 2, 
+           explanation: "لو مفضناش الخراج، يا إما يقلب مزمن (Chronic abscess) يا إما ينتشر في الدم ويعمل مصيبة. القاعدة: Ubi pus, ibi evacua. [Page: 32]" 
+        },
+        { 
+           question: "Which enzyme helps Streptococcus spread in cellulitis by dissolving the ground substance?", 
+           options: ["Coagulase", "Hyaluronidase", "Myeloperoxidase", "Catalase"], 
+           correct: 1, 
+           explanation: "الإنزيم اللي بيدوب 'الأسمنت' اللي بين الخلايا (Hyaluronic acid) هو الـ Hyaluronidase، وده بيسهل انتشار البكتيريا. [Page: 34]" 
+        },
+        { 
+           question: "Which of the following is considered the '5th sign' of inflammation added by Virchow?", 
+           options: ["Pain", "Redness", "Loss of function", "Swelling"], 
+           correct: 2, 
+           explanation: "العلامات الأربعة الأولى قديمة، فيرشو زود العلامة الخامسة وهي 'فقدان الوظيفة' (Functio laesa). [Page: 26]" 
+        },
+        { 
+           question: "Suppurative inflammation is characterized by the presence of:", 
+           options: ["Serous fluid only", "Pus", "Granulomas", "Pseudomembrane"], 
+           correct: 1, 
+           explanation: "كلمة Suppurative أو Purulent معناها 'صديدي'. يعني لازم يكون فيه Pus. [Page: 29]" 
+        },
+        { 
+           question: "Pus is composed of all the following EXCEPT:", 
+           options: ["Dead neutrophils", "Necrotic tissue", "Living and dead bacteria", "Fibrous scar tissue"], 
+           correct: 3, 
+           explanation: "الصديد هو ساحة المعركة: فيه عساكر ميتة (Neutrophils) وبكتيريا ونسيج ميت. لكن الـ Fibrous scar tissue ده نسيج التليف اللي بيحصل بعد الشفاء، مش مكون من مكونات الصديد. [Page: 29]" 
+        },
+        { 
+           question: "Leukocytosis (increased WBCs in blood) is caused by stimulation of the bone marrow by:", 
+           options: ["Histamine", "IL-1 and TNF", "Prostaglandins", "Selectins"], 
+           correct: 1, 
+           explanation: "زي ما الـ IL-1 و TNF بيعملوا سخونية، هما كمان بيروحوا لنخاع العظم يقولوله 'طلع عساكر' (Stimulate release of leukocytes). [Page: 28]" 
+        },
+        { 
+           question: "What is the specific gravity of Exudate fluid?", 
+           options: ["Less than 1018", "Equal to 1010", "Greater than 1018", "Zero"], 
+           correct: 2, 
+           explanation: "الـ Exudate سائل تقيل (مليان بروتين وخلايا)، فكثافته النوعية عالية (>1018). الـ Transudate هو اللي خفيف. [Page: 14]" 
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45;
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1}/${mcqQuestions.length}`;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (محتاج تذاكر تاني) 😔";
+        if (percentage >= 90) rank = "Excellent (يا دكتور يا عالمي) 🌟";
+        else if (percentage >= 80) rank = "Very Good (وحش الباثولوجي) 👏";
+        else if (percentage >= 65) rank = "Good (ماشي حالك) 👍";
+        else if (percentage >= 50) rank = "Pass (بالعافية) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
